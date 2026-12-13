@@ -58,6 +58,10 @@ const ProjectPageLayout = () => (
   </>
 );
 
+const routerBasename = window.location.hostname.endsWith(".github.io")
+  ? `/${window.location.pathname.split("/").filter(Boolean)[0] || ""}`
+  : "/";
+
 function App() {
   const [showWelcome, setShowWelcome] = useState(true);
 
@@ -67,7 +71,7 @@ function App() {
       <div className="pointer-events-none">
   <AnimatedBackground />
 </div>
-      <BrowserRouter>
+      <BrowserRouter basename={routerBasename}>
         <Routes>
           {/* PUBLIC */}
           <Route
