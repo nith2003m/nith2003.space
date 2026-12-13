@@ -20,7 +20,7 @@ const SkeletonCard = () => (
   </div>
 )
 
-const CertCard = ({ cert, onDelete, onMove, index, total }) => {
+const CertCard = ({ cert, onDelete, onMove, index, total, deleting }) => {
   const [imgLoaded, setImgLoaded] = useState(false)
 
   return (
@@ -48,8 +48,8 @@ const CertCard = ({ cert, onDelete, onMove, index, total }) => {
             <ArrowDown className="h-3.5 w-3.5" />
           </button>
         </div>
-        <button onClick={() => onDelete(cert.id)} className="flex items-center gap-1 rounded-lg border border-red-500/20 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/10">
-          <Trash2 className="h-3 w-3" /> Delete
+        <button type="button" onClick={() => onDelete(cert.id)} disabled={deleting} className="flex items-center gap-1 rounded-lg border border-red-500/20 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/10 disabled:opacity-50">
+          <Trash2 className="h-3 w-3" /> {deleting ? 'Deleting...' : 'Delete'}
         </button>
       </div>
       {cert.credential_url && (
@@ -77,10 +77,16 @@ export default function Certificates() {
   const [savingOrder, setSavingOrder] = useState(false)
   const [orderChanged, setOrderChanged] = useState(false)
   const [orderMessage, setOrderMessage] = useState('')
+  const [deletingId, setDeletingId] = useState(null)
 
   const fetchCerts = async () => {
     setLoading(true)
-    const { data } = await supabase.from('certificates').select('*').order('order_index', { ascending: true }).order('id', { ascending: true })
+    const { data, error } = await supabase.from('certificates').select('*').order('order_index', { ascending: true }).order('id', { ascending: true })
+    if (error) {
+      setOrderMessage(`Could not load certificates: ${error.message}`)
+      setLoading(false)
+      return
+    }
     setCerts(data || [])
     setOrderChanged(false)
     setLoading(false)
@@ -104,9 +110,14 @@ export default function Certificates() {
     setSavingOrder(true)
     setOrderMessage('')
     for (const [index, cert] of certs.entries()) {
-      const { error } = await supabase.from('certificates').update({ order_index: index + 1 }).eq('id', cert.id)
-      if (error) {
-        setOrderMessage(`Could not save order: ${error.message}`)
+      const { data, error } = await supabase
+        .from('certificates')
+        .update({ order_index: index + 1 })
+        .eq('id', cert.id)
+        .select('id')
+        .maybeSingle()
+      if (error || !data) {
+        setOrderMessage(error ? `Could not save order: ${error.message}` : 'No certificate order was updated. Sign in with an admin account and try again.')
         setSavingOrder(false)
         return
       }
@@ -152,8 +163,25 @@ export default function Certificates() {
 
   const deleteCert = async (id) => {
     if (!confirm('Delete this certificate?')) return
-    await supabase.from('certificates').delete().eq('id', id)
-    fetchCerts()
+    setDeletingId(id)
+    setOrderMessage('')
+    const { data, error } = await supabase
+      .from('certificates')
+      .delete()
+      .eq('id', id)
+      .select('id')
+      .maybeSingle()
+    setDeletingId(null)
+    if (error) {
+      setOrderMessage(`Could not delete certificate: ${error.message}`)
+      return
+    }
+    if (!data) {
+      setOrderMessage('No certificate was deleted. Sign in with an admin account and try again.')
+      return
+    }
+    await fetchCerts()
+    setOrderMessage('Certificate deleted.')
   }
 
   return (
@@ -261,7 +289,7 @@ export default function Certificates() {
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
           {certs.map((cert, index) => (
-            <CertCard key={cert.id} cert={cert} onDelete={deleteCert} onMove={moveCertificate} index={index} total={certs.length} />
+            <CertCard key={cert.id} cert={cert} onDelete={deleteCert} deleting={deletingId === cert.id} onMove={moveCertificate} index={index} total={certs.length} />
           ))}
         </div>
       )}
