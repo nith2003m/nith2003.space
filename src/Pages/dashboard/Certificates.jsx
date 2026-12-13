@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from "../../supabase";
-import { Award, Upload, Trash2, ImageIcon, Plus } from 'lucide-react'
+import { Award, Upload, Trash2, ImageIcon, Plus, ExternalLink } from 'lucide-react'
 
 const Card = ({ children, className = '' }) => (
   <div className={`relative group ${className}`}>
@@ -48,6 +48,16 @@ const CertCard = ({ cert, onDelete }) => {
           </div>
         )}
       </div>
+      {cert.credential_url && (
+        <a
+          href={cert.credential_url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center gap-1.5 border-t border-white/10 px-3 py-2 text-xs text-indigo-300 hover:text-white transition-colors"
+        >
+          <ExternalLink className="h-3.5 w-3.5" /> Credential link
+        </a>
+      )}
     </div>
   )
 }
@@ -59,6 +69,7 @@ export default function Certificates() {
   const [uploading, setUploading] = useState(false)
   const [dragOver, setDragOver] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [credentialUrl, setCredentialUrl] = useState('')
 
   const fetchCerts = async () => {
     setLoading(true)
@@ -77,12 +88,22 @@ export default function Certificates() {
 
   const uploadImage = async () => {
     if (!file) return
+    const trimmedCredentialUrl = credentialUrl.trim()
+    if (trimmedCredentialUrl && !/^https?:\/\//i.test(trimmedCredentialUrl)) {
+      window.alert('Enter a credential URL that starts with http:// or https://.')
+      return
+    }
     setUploading(true)
     const fileName = `cert-${Date.now()}-${file.name}`
     await supabase.storage.from('certificate-images').upload(fileName, file)
     const { data } = supabase.storage.from('certificate-images').getPublicUrl(fileName)
-    await supabase.from('certificates').insert({ Img: data.publicUrl })
-    setFile(null); setPreview(null); setUploading(false)
+    const { error } = await supabase.from('certificates').insert({ Img: data.publicUrl, credential_url: trimmedCredentialUrl || null })
+    if (error) {
+      setUploading(false)
+      window.alert(`Could not save certificate: ${error.message}`)
+      return
+    }
+    setFile(null); setPreview(null); setCredentialUrl(''); setUploading(false)
     fetchCerts()
   }
 
@@ -138,6 +159,20 @@ export default function Certificates() {
             )}
             <input type="file" accept="image/*" onChange={e => handleFile(e.target.files[0])} className="hidden" />
           </label>
+
+          <div className="space-y-1.5">
+            <label htmlFor="credential-url" className="text-xs text-indigo-300/70 uppercase tracking-wider font-medium">
+              Credential URL (optional)
+            </label>
+            <input
+              id="credential-url"
+              type="url"
+              value={credentialUrl}
+              onChange={(event) => setCredentialUrl(event.target.value)}
+              placeholder="https://coursera.org/verify/..."
+              className="w-full bg-[#0d0d22] border border-white/10 rounded-xl px-4 py-2.5 text-gray-200 placeholder-gray-600 text-sm outline-none focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/20 transition-all"
+            />
+          </div>
 
           {file && (
             <div className="flex items-center justify-between gap-3 flex-wrap">

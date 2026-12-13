@@ -3,7 +3,7 @@ import { Modal, IconButton, Box, Fade, Backdrop, Zoom, Typography } from "@mui/m
 import CloseIcon from "@mui/icons-material/Close"
 import FullscreenIcon from "@mui/icons-material/Fullscreen"
 
-const Certificate = ({ ImgSertif, Title, Issuer }) => {
+const Certificate = ({ ImgSertif, Title, Issuer, credentialUrl }) => {
 	const [open, setOpen] = useState(false)
 
 	const handleOpen = () => {
@@ -22,6 +22,7 @@ const Certificate = ({ ImgSertif, Title, Issuer }) => {
 				<div className="my-7 text-3xl text-violet-200">✦</div>
 				<h3 className="relative text-lg font-semibold leading-snug">{Title}</h3>
 				<p className="mt-2 text-sm leading-relaxed text-slate-300">{Issuer}</p>
+				{credentialUrl && <a href={credentialUrl} target="_blank" rel="noopener noreferrer" className="relative mt-5 inline-flex items-center rounded-lg border border-violet-300/30 bg-violet-400/10 px-3 py-2 text-sm text-violet-100 hover:bg-violet-400/20">Verify credential <span className="ml-2" aria-hidden="true">↗</span></a>}
 			</Box>
 		)
 	}
@@ -203,6 +204,7 @@ const Certificate = ({ ImgSertif, Title, Issuer }) => {
 					/>
 				</Box>
 			</Modal>
+			{credentialUrl && <a href={credentialUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center rounded-lg border border-violet-300/30 bg-violet-400/10 px-3 py-2 text-sm text-violet-200 hover:bg-violet-400/20">Verify credential <span className="ml-2" aria-hidden="true">↗</span></a>}
 		</Box>
 	)
 }

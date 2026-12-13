@@ -10,6 +10,8 @@ import {
   ExternalLink,
   Github,
   Pencil,
+  ArrowDown,
+  ArrowUp,
 } from "lucide-react";
 
 const Card = ({ children, className = "" }) => (
@@ -71,7 +73,7 @@ const SkeletonCard = () => (
   </div>
 );
 
-const ProjectCard = ({ project, onDelete, onEdit }) => {
+const ProjectCard = ({ project, onDelete, onEdit, onMove, index, total }) => {
   const [imgLoaded, setImgLoaded] = useState(false);
 
   return (
@@ -111,6 +113,28 @@ const ProjectCard = ({ project, onDelete, onEdit }) => {
           </div>
         )}
         <div className="mt-auto flex items-center justify-between gap-2 pt-2 border-t border-white/8">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onMove(index, -1)}
+              disabled={index === 0}
+              aria-label={`Move ${project.Title} up`}
+              title="Move up"
+              className="p-1.5 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-white/20 disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onMove(index, 1)}
+              disabled={index === total - 1}
+              aria-label={`Move ${project.Title} down`}
+              title="Move down"
+              className="p-1.5 rounded-lg border border-white/10 text-gray-400 hover:text-white hover:border-white/20 disabled:opacity-30 disabled:cursor-not-allowed"
+            >
+              <ArrowDown className="w-3.5 h-3.5" />
+            </button>
+          </div>
           <div className="flex gap-2">
             {project.Link && (
               <a
@@ -337,20 +361,57 @@ export default function Projects() {
   const [showCreate, setShowCreate] = useState(false);
   const [editProject, setEditProject] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [savingOrder, setSavingOrder] = useState(false);
+  const [orderChanged, setOrderChanged] = useState(false);
+  const [orderMessage, setOrderMessage] = useState("");
 
   const fetchProjects = async () => {
     setLoading(true);
     const { data } = await supabase
       .from("projects")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("order_index", { ascending: true })
+      .order("id", { ascending: true });
     setProjects(data || []);
+    setOrderChanged(false);
     setLoading(false);
   };
 
   useEffect(() => {
     fetchProjects();
   }, []);
+
+  const moveProject = (fromIndex, direction) => {
+    const toIndex = fromIndex + direction;
+    if (toIndex < 0 || toIndex >= projects.length) return;
+    setProjects((current) => {
+      const reordered = [...current];
+      [reordered[fromIndex], reordered[toIndex]] = [reordered[toIndex], reordered[fromIndex]];
+      return reordered;
+    });
+    setOrderChanged(true);
+    setOrderMessage("");
+  };
+
+  const saveOrder = async () => {
+    setSavingOrder(true);
+    setOrderMessage("");
+    for (const [index, project] of projects.entries()) {
+      const { error } = await supabase
+        .from("projects")
+        .update({ order_index: index + 1 })
+        .eq("id", project.id);
+      if (error) {
+        setOrderMessage(`Could not save order: ${error.message}`);
+        setSavingOrder(false);
+        return;
+      }
+    }
+    setProjects((current) => current.map((project, index) => ({ ...project, order_index: index + 1 })));
+    setOrderChanged(false);
+    setOrderMessage("Project order saved.");
+    setSavingOrder(false);
+  };
 
   const uploadImage = async (f) => {
     const fileName = `${Date.now()}-${f.name}`;
@@ -377,6 +438,7 @@ export default function Projects() {
         .filter(Boolean),
       Link: form.Link,
       Github: form.Github,
+      order_index: projects.length + 1,
     });
     setShowCreate(false);
     setUploading(false);
@@ -435,6 +497,17 @@ export default function Projects() {
           </div>
         </div>
 
+        <div className="flex items-center gap-3">
+        {projects.length > 1 && (
+          <button
+            type="button"
+            onClick={saveOrder}
+            disabled={!orderChanged || savingOrder}
+            className="px-4 py-2.5 rounded-xl border border-indigo-500/30 text-indigo-200 hover:bg-indigo-500/10 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {savingOrder ? "Saving order..." : "Save Order"}
+          </button>
+        )}
         <button
           onClick={() => setShowCreate(true)}
           className="relative group shrink-0"
@@ -445,7 +518,9 @@ export default function Projects() {
             <span className="text-sm text-gray-200">New Project</span>
           </div>
         </button>
+        </div>
       </div>
+      {orderMessage && <p role="status" className="-mt-4 text-xs text-indigo-300">{orderMessage}</p>}
 
       {/* Create Modal */}
       {showCreate && (
@@ -490,12 +565,15 @@ export default function Projects() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-          {projects.map((project) => (
+          {projects.map((project, index) => (
             <ProjectCard
               key={project.id}
               project={project}
               onDelete={deleteProject}
               onEdit={setEditProject}
+              onMove={moveProject}
+              index={index}
+              total={projects.length}
             />
           ))}
         </div>

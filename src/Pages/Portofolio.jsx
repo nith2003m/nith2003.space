@@ -156,7 +156,7 @@ export default function FullWidthTabs() {
     try {
       // Mengambil data dari Supabase secara paralel
       const [projectsResponse, certificatesResponse] = await Promise.all([
-        supabase.from("projects").select("*").order("id", { ascending: true }),
+        supabase.from("projects").select("*").order("order_index", { ascending: true }).order("id", { ascending: true }),
         supabase.from("certificates").select("*").order('id', { ascending: false }), 
       ]);
 
@@ -365,7 +365,7 @@ export default function FullWidthTabs() {
                     data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
                     data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
                   >
-                    <Certificate ImgSertif={certificate.Img} Title={certificate.Title} Issuer={certificate.Issuer} />
+                    <Certificate ImgSertif={certificate.Img} Title={certificate.Title} Issuer={certificate.Issuer} credentialUrl={certificate.credential_url} />
                   </div>
                 ))}
               </div>
