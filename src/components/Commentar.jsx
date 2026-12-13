@@ -338,7 +338,7 @@ const Komentar = () => {
 
         const { data } = supabase.storage
             .from('profile-images')
-            .getPublicUrl(filePath);
+            .getPublicUrl(fileName);
 
         return data.publicUrl;
     }, []);
