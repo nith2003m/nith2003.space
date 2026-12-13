@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, memo } from "react"
 import { Helmet } from "react-helmet-async"
+import { DotLottieReact } from '@lottiefiles/dotlottie-react'
 import { Github, Linkedin, Mail, ExternalLink, Sparkles } from "lucide-react"
 import AOS from 'aos'
 import 'aos/dist/aos.css'
@@ -228,14 +229,18 @@ const Home = () => {
                   <div className={`relative lg:left-12 z-10 w-full opacity-90 transform transition-transform duration-500 ${
                     isHovering ? "scale-105" : "scale-100"
                   }`}>
-                    <img
-                      src="Animation1.gif"
-                      alt="Developer Animation"
-                      className={`w-full h-full object-contain transition-all duration-500 ${
-                        isHovering 
-                          ? "scale-[95%] sm:scale-[90%] md:scale-[90%] lg:scale-[90%] rotate-2" 
+                    <DotLottieReact
+                      src={`${import.meta.env.BASE_URL}Coding.json`}
+                      autoplay
+                      loop
+                      role="img"
+                      aria-label="Animated coding illustration"
+                      className={`w-full h-full transition-all duration-500 ${
+                        isHovering
+                          ? "scale-[95%] sm:scale-[90%] md:scale-[90%] lg:scale-[90%] rotate-2"
                           : "scale-[90%] sm:scale-[80%] md:scale-[80%] lg:scale-[80%]"
                       }`}
+                      style={{ width: "100%", height: "100%" }}
                     />
                   </div>
 
