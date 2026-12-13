@@ -111,3 +111,82 @@ create policy "Admins can delete portfolio images"
     bucket_id in ('project-images', 'certificate-images', 'profile-images')
     and exists (select 1 from public.profiles p where p.id = (select auth.uid()) and p.role = 'admin')
   );
+
+-- Required SQL privileges: RLS policies above provide the row-level restrictions.
+grant usage on schema public to anon, authenticated;
+grant select on public.projects, public.certificates, public.portfolio_comments to anon, authenticated;
+grant insert on public.portfolio_comments to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant all privileges on public.projects, public.certificates, public.portfolio_comments to authenticated;
+grant usage, select on sequence public.projects_id_seq, public.certificates_id_seq to authenticated;
+
+-- Keep live comments synchronized in clients that subscribe to Supabase Realtime.
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'portfolio_comments'
+  ) then
+    execute 'alter publication supabase_realtime add table public.portfolio_comments';
+  end if;
+end
+$$;
+
+-- Initial portfolio entries. Re-running this block will not create duplicates.
+insert into public.projects ("Title", "Description", "Img", "Link", "Github", "Features", "TechStack", order_index)
+select
+  'In Silico Molecular Docking & Interaction Analysis',
+  'Investigating Streptomyces-derived bioactive compounds against key virulence proteins of Fusarium verticillioides through molecular docking and interaction analysis.',
+  'https://nithish.space/project-docking.svg',
+  'https://doi.org/10.1016/j.bcab.2026.104122',
+  'https://github.com/nith2003m',
+  '["Molecular docking", "Protein interaction analysis", "Pharmacophore modeling"]'::jsonb,
+  '["Bioinformatics", "Molecular docking", "Data analysis"]'::jsonb,
+  1
+where not exists (select 1 from public.projects where "Title" = 'In Silico Molecular Docking & Interaction Analysis');
+
+insert into public.projects ("Title", "Description", "Img", "Link", "Github", "Features", "TechStack", order_index)
+select
+  'Structural & Functional Genomics of Pantoea ananatis',
+  'Whole-genome and comparative genomic characterization, including annotation, interpretation, and computational analysis workflows.',
+  'https://nithish.space/project-genomics.svg',
+  '',
+  'https://github.com/nith2003m',
+  '["Whole-genome analysis", "Genome annotation", "Comparative genomics"]'::jsonb,
+  '["WGS", "Galaxy", "Nextflow", "Phylogenetics"]'::jsonb,
+  2
+where not exists (select 1 from public.projects where "Title" = 'Structural & Functional Genomics of Pantoea ananatis');
+
+insert into public.projects ("Title", "Description", "Img", "Link", "Github", "Features", "TechStack", order_index)
+select
+  'LINC01583 Expression Analysis in Oral Squamous Cell Carcinoma',
+  'Gene-expression and biological data analysis in cancer research, with statistical interpretation and scientific reporting.',
+  'https://nithish.space/project-expression.svg',
+  '',
+  'https://github.com/nith2003m',
+  '["Gene-expression analysis", "Biological data interpretation", "Research reporting"]'::jsonb,
+  '["Data analysis", "Cancer biology", "Scientific writing"]'::jsonb,
+  3
+where not exists (select 1 from public.projects where "Title" = 'LINC01583 Expression Analysis in Oral Squamous Cell Carcinoma');
+
+insert into public.certificates ("Img", "Title", "Issuer")
+select '', seed.title, seed.issuer
+from (values
+  ('The Data Scientist’s Toolbox', 'Johns Hopkins University · Coursera'),
+  ('Big Data Specialization', 'University of California, San Diego · Coursera'),
+  ('Big Data Integration and Processing', 'University of California, San Diego · Coursera'),
+  ('Advanced Learning Algorithms', 'DeepLearning.AI & Stanford Online · Coursera'),
+  ('Writing in the Sciences', 'Stanford University · Coursera'),
+  ('Google AI Essentials', 'Google · Coursera')
+) as seed(title, issuer)
+where not exists (
+  select 1 from public.certificates c
+  where c."Title" = seed.title and c."Issuer" = seed.issuer
+);
+
+-- After creating your Auth user, grant site-owner controls by replacing the UUID below:
+-- insert into public.profiles (id, username, role)
+-- values ('YOUR-AUTH-USER-UUID', 'your-username', 'admin')
+-- on conflict (id) do update set role = 'admin', username = excluded.username;
