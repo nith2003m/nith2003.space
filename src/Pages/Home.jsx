@@ -237,8 +237,8 @@ const Home = () => {
                       aria-label="Animated coding illustration"
                       className={`w-full h-full transition-all duration-500 ${
                         isHovering
-                          ? "scale-[95%] sm:scale-[90%] md:scale-[90%] lg:scale-[90%] rotate-2"
-                          : "scale-[90%] sm:scale-[80%] md:scale-[80%] lg:scale-[80%]"
+                          ? "scale-[140%] sm:scale-[155%] md:scale-[170%] lg:scale-[170%] rotate-2"
+                          : "scale-[130%] sm:scale-[145%] md:scale-[160%] lg:scale-[160%]"
                       }`}
                       style={{ width: "100%", height: "100%" }}
                     />
