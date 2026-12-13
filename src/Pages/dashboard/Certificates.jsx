@@ -25,7 +25,6 @@ const CertCard = ({ cert, onDelete, onMove, index, total, deleting }) => {
 
   return (
     <div className="relative group">
-      <div className="absolute -inset-0.5 bg-gradient-to-r from-[#6366f1] to-[#a855f7] rounded-2xl blur opacity-10 group-hover:opacity-30 transition duration-500" />
       <div className="relative aspect-[16/11.5] bg-[#080816] border border-white/12 overflow-hidden">
         {/* Skeleton shown until image loads */}
         {!imgLoaded && (
