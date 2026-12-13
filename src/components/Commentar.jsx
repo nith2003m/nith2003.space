@@ -74,17 +74,15 @@ const CommentForm = memo(({ onSubmit, isSubmitting, error }) => {
     const handleImageChange = useCallback((e) => {
         const file = e.target.files[0];
         if (file) {
-            // Check file size (5MB limit)
+            // Match the file types allowed by the public Supabase profile-images bucket.
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
             if (file.size > 5 * 1024 * 1024) {
-                alert('File size must be less than 5MB. Please choose a smaller image.');
-                // Reset the input
+                alert('File size must be 5MB or less. Please choose a smaller image.');
                 if (e.target) e.target.value = '';
                 return;
             }
-            
-            // Check file type
-            if (!file.type.startsWith('image/')) {
-                alert('Please select a valid image file.');
+            if (!allowedTypes.includes(file.type)) {
+                alert('Please select a JPG, PNG, WebP, or GIF image.');
                 if (e.target) e.target.value = '';
                 return;
             }
@@ -318,13 +316,21 @@ const Komentar = () => {
         if (!imageFile) return null;
         if (!supabase) return null;
         
-        const fileExt = imageFile.name.split('.').pop();
+        const extensionsByType = {
+            'image/jpeg': 'jpg',
+            'image/png': 'png',
+            'image/webp': 'webp',
+            'image/gif': 'gif',
+        };
+        const fileExt = extensionsByType[imageFile.type];
+        if (!fileExt || imageFile.size > 5 * 1024 * 1024) {
+            throw new Error('Choose a JPG, PNG, WebP, or GIF image up to 5MB.');
+        }
         const fileName = `${Date.now()}_${Math.random().toString(36).substring(2)}.${fileExt}`;
-        const filePath = `profile-images/${fileName}`;
 
         const { error: uploadError } = await supabase.storage
             .from('profile-images')
-            .upload(filePath, imageFile);
+            .upload(fileName, imageFile, { upsert: false });
 
         if (uploadError) {
             throw uploadError;
