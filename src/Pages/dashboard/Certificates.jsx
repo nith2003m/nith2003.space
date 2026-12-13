@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from "../../supabase";
-import { Award, Upload, Trash2, ImageIcon, Plus, ExternalLink } from 'lucide-react'
+import { Award, Upload, Trash2, ImageIcon, Plus, ExternalLink, ArrowDown, ArrowUp } from 'lucide-react'
 
 const Card = ({ children, className = '' }) => (
   <div className={`relative group ${className}`}>
@@ -20,33 +20,37 @@ const SkeletonCard = () => (
   </div>
 )
 
-const CertCard = ({ cert, onDelete }) => {
+const CertCard = ({ cert, onDelete, onMove, index, total }) => {
   const [imgLoaded, setImgLoaded] = useState(false)
 
   return (
     <div className="relative group">
       <div className="absolute -inset-0.5 bg-gradient-to-r from-[#6366f1] to-[#a855f7] rounded-2xl blur opacity-10 group-hover:opacity-30 transition duration-500" />
-      <div className="relative bg-white/5 border border-white/12 rounded-2xl overflow-hidden">
+      <div className="relative aspect-[16/11.5] bg-[#080816] border border-white/12 overflow-hidden">
         {/* Skeleton shown until image loads */}
         {!imgLoaded && (
-          <div className="w-full aspect-[16/11.5] bg-white/5 animate-pulse" />
+          <div className="absolute inset-0 bg-white/5 animate-pulse" />
         )}
         <img
           src={cert.Img}
           alt="Certificate"
           onLoad={() => setImgLoaded(true)}
-          className={`w-full aspect-[16/11.5] object-cover group-hover:scale-105 transition-transform duration-500 ${imgLoaded ? 'block' : 'hidden'}`}
+          className={`w-full h-full object-contain transition-opacity duration-300 ${imgLoaded ? 'block' : 'hidden'}`}
+          style={{ aspectRatio: '16 / 11.5' }}
         />
-        {imgLoaded && (
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-3">
-            <button
-              onClick={() => onDelete(cert.id)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/20 border border-red-500/30 text-red-300 text-xs w-full justify-center hover:bg-red-500/30 transition-colors"
-            >
-              <Trash2 className="w-3 h-3" /> Delete
-            </button>
-          </div>
-        )}
+      </div>
+      <div className="flex items-center justify-between gap-2 border-t border-white/10 px-2 py-2">
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={() => onMove(index, -1)} disabled={index === 0} aria-label={`Move certificate ${index + 1} up`} title="Move up" className="rounded-lg border border-white/10 p-1.5 text-gray-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-30">
+            <ArrowUp className="h-3.5 w-3.5" />
+          </button>
+          <button type="button" onClick={() => onMove(index, 1)} disabled={index === total - 1} aria-label={`Move certificate ${index + 1} down`} title="Move down" className="rounded-lg border border-white/10 p-1.5 text-gray-400 hover:text-white disabled:cursor-not-allowed disabled:opacity-30">
+            <ArrowDown className="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <button onClick={() => onDelete(cert.id)} className="flex items-center gap-1 rounded-lg border border-red-500/20 px-2 py-1.5 text-xs text-red-300 hover:bg-red-500/10">
+          <Trash2 className="h-3 w-3" /> Delete
+        </button>
       </div>
       {cert.credential_url && (
         <a
@@ -70,15 +74,48 @@ export default function Certificates() {
   const [dragOver, setDragOver] = useState(false)
   const [loading, setLoading] = useState(true)
   const [credentialUrl, setCredentialUrl] = useState('')
+  const [savingOrder, setSavingOrder] = useState(false)
+  const [orderChanged, setOrderChanged] = useState(false)
+  const [orderMessage, setOrderMessage] = useState('')
 
   const fetchCerts = async () => {
     setLoading(true)
-    const { data } = await supabase.from('certificates').select('*').order('created_at', { ascending: false })
+    const { data } = await supabase.from('certificates').select('*').order('order_index', { ascending: true }).order('id', { ascending: true })
     setCerts(data || [])
+    setOrderChanged(false)
     setLoading(false)
   }
 
   useEffect(() => { fetchCerts() }, [])
+
+  const moveCertificate = (fromIndex, direction) => {
+    const toIndex = fromIndex + direction
+    if (toIndex < 0 || toIndex >= certs.length) return
+    setCerts(current => {
+      const reordered = [...current]
+      ;[reordered[fromIndex], reordered[toIndex]] = [reordered[toIndex], reordered[fromIndex]]
+      return reordered
+    })
+    setOrderChanged(true)
+    setOrderMessage('')
+  }
+
+  const saveOrder = async () => {
+    setSavingOrder(true)
+    setOrderMessage('')
+    for (const [index, cert] of certs.entries()) {
+      const { error } = await supabase.from('certificates').update({ order_index: index + 1 }).eq('id', cert.id)
+      if (error) {
+        setOrderMessage(`Could not save order: ${error.message}`)
+        setSavingOrder(false)
+        return
+      }
+    }
+    setCerts(current => current.map((cert, index) => ({ ...cert, order_index: index + 1 })))
+    setOrderChanged(false)
+    setOrderMessage('Certificate order saved.')
+    setSavingOrder(false)
+  }
 
   const handleFile = (f) => {
     if (!f) return
@@ -95,9 +132,15 @@ export default function Certificates() {
     }
     setUploading(true)
     const fileName = `cert-${Date.now()}-${file.name}`
-    await supabase.storage.from('certificate-images').upload(fileName, file)
+    const { error: uploadError } = await supabase.storage.from('certificate-images').upload(fileName, file)
+    if (uploadError) {
+      setUploading(false)
+      window.alert(`Could not upload certificate image: ${uploadError.message}`)
+      return
+    }
     const { data } = supabase.storage.from('certificate-images').getPublicUrl(fileName)
-    const { error } = await supabase.from('certificates').insert({ Img: data.publicUrl, credential_url: trimmedCredentialUrl || null })
+    const nextOrder = Math.max(0, ...certs.map(cert => Number(cert.order_index) || 0)) + 1
+    const { error } = await supabase.from('certificates').insert({ Img: data.publicUrl, credential_url: trimmedCredentialUrl || null, order_index: nextOrder })
     if (error) {
       setUploading(false)
       window.alert(`Could not save certificate: ${error.message}`)
@@ -123,13 +166,15 @@ export default function Certificates() {
             <Award className="w-4 h-4 text-indigo-400" />
           </div>
         </div>
-        <div>
+        <div className="flex-1">
           <h1 className="text-xl sm:text-2xl font-bold text-white">Certificates</h1>
           <p className="text-gray-500 text-xs">
             {loading ? 'Loading...' : `${certs.length} certificates total`}
           </p>
         </div>
+        {certs.length > 1 && <button type="button" onClick={saveOrder} disabled={!orderChanged || savingOrder} className="ml-auto rounded-xl border border-indigo-500/30 px-4 py-2.5 text-sm text-indigo-200 hover:bg-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-40">{savingOrder ? 'Saving order...' : 'Save Order'}</button>}
       </div>
+      {orderMessage && <p role="status" className="-mt-4 text-xs text-indigo-300">{orderMessage}</p>}
 
       {/* Upload Card */}
       <Card>
@@ -154,11 +199,15 @@ export default function Certificates() {
                   <ImageIcon className="w-5 h-5 text-indigo-400" />
                 </div>
                 <p className="text-sm text-gray-300">Drag & drop or click to upload</p>
-                <p className="text-xs text-gray-600">PNG, JPG, WEBP supported</p>
+                <p className="text-xs text-gray-600">PNG, JPG, WEBP · recommended 1600 × 1150 px</p>
               </div>
             )}
             <input type="file" accept="image/*" onChange={e => handleFile(e.target.files[0])} className="hidden" />
           </label>
+
+          <p className="text-xs leading-relaxed text-gray-500">
+            Use a clear landscape scan or image around 16:11.5 (1600 × 1150 px; minimum 1400 × 1000 px). Keep the full certificate and its edges in frame. The public card now fits the whole image without cropping; visitors can open it full size.
+          </p>
 
           <div className="space-y-1.5">
             <label htmlFor="credential-url" className="text-xs text-indigo-300/70 uppercase tracking-wider font-medium">
@@ -211,8 +260,8 @@ export default function Certificates() {
         </Card>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
-          {certs.map(cert => (
-            <CertCard key={cert.id} cert={cert} onDelete={deleteCert} />
+          {certs.map((cert, index) => (
+            <CertCard key={cert.id} cert={cert} onDelete={deleteCert} onMove={moveCertificate} index={index} total={certs.length} />
           ))}
         </div>
       )}

@@ -39,3 +39,18 @@ export const defaultCertificates = [
   { id: 205, Title: "Writing in the Sciences", Issuer: "Stanford University · Coursera" },
   { id: 206, Title: "Google AI Essentials", Issuer: "Google · Coursera" },
 ];
+
+export const defaultTechStacks = [
+  { name: "HTML", logo_url: "/html.svg", order_index: 1 },
+  { name: "CSS", logo_url: "/css.svg", order_index: 2 },
+  { name: "JavaScript", logo_url: "/javascript.svg", order_index: 3 },
+  { name: "Tailwind CSS", logo_url: "/tailwind.svg", order_index: 4 },
+  { name: "ReactJS", logo_url: "/reactjs.svg", order_index: 5 },
+  { name: "Vite", logo_url: "/vite.svg", order_index: 6 },
+  { name: "Node JS", logo_url: "/nodejs.svg", order_index: 7 },
+  { name: "Bootstrap", logo_url: "/bootstrap.svg", order_index: 8 },
+  { name: "Firebase", logo_url: "/firebase.svg", order_index: 9 },
+  { name: "Material UI", logo_url: "/MUI.svg", order_index: 10 },
+  { name: "Vercel", logo_url: "/vercel.svg", order_index: 11 },
+  { name: "SweetAlert2", logo_url: "/SweetAlert.svg", order_index: 12 },
+];

@@ -31,7 +31,7 @@ const Certificate = ({ ImgSertif, Title, Issuer, credentialUrl }) => {
 		<Box component="div" sx={{ width: "100%" }}>
 			{/* Thumbnail Container */}
 			<Box
-				className=""
+				className="aspect-[16/11.5] w-full bg-[#080816]"
 				sx={{
 					position: "relative",
 					overflow: "hidden",
@@ -54,32 +54,18 @@ const Certificate = ({ ImgSertif, Title, Issuer, credentialUrl }) => {
 					},
 				}}>
 				{/* Certificate Image with Initial Filter */}
-				<Box
-					sx={{
-						position: "relative",
-						"&::before": {
-							content: '""',
-							position: "absolute",
-							top: 0,
-							left: 0,
-							right: 0,
-							bottom: 0,
-							backgroundColor: "rgba(0, 0, 0, 0.1)",
-							zIndex: 1,
-						},
-					}}>
+				<Box sx={{ position: "relative", width: "100%", height: "100%" }}>
 					<img
 						className="certificate-image"
 						src={ImgSertif}
 						alt="Certificate"
 						style={{
 							width: "100%",
-							height: "auto",
+							height: "100%",
 							display: "block",
-							objectFit: "cover",
-							filter: "contrast(1.10) brightness(0.9) saturate(1.1)",
+							objectFit: "contain",
+							filter: "none",
 							transition: "filter 0.3s ease",
-							aspectRatio: "16/11.5",
 						}}
 						onClick={handleOpen}
 					/>

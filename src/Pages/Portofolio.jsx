@@ -16,7 +16,7 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import Certificate from "../components/Certificate";
 import { Code, Award, Boxes } from "lucide-react";
-import { defaultProjects, defaultCertificates } from "../data/portfolioDefaults";
+import { defaultProjects, defaultCertificates, defaultTechStacks } from "../data/portfolioDefaults";
 
 
 const ToggleButton = ({ onClick, isShowingMore }) => (
@@ -103,27 +103,12 @@ function a11yProps(index) {
   };
 }
 
-// techStacks tetap sama
-const techStacks = [
-  { icon: "html.svg", language: "HTML" },
-  { icon: "css.svg", language: "CSS" },
-  { icon: "javascript.svg", language: "JavaScript" },
-  { icon: "tailwind.svg", language: "Tailwind CSS" },
-  { icon: "reactjs.svg", language: "ReactJS" },
-  { icon: "vite.svg", language: "Vite" },
-  { icon: "nodejs.svg", language: "Node JS" },
-  { icon: "bootstrap.svg", language: "Bootstrap" },
-  { icon: "firebase.svg", language: "Firebase" },
-  { icon: "MUI.svg", language: "Material UI" },
-  { icon: "vercel.svg", language: "Vercel" },
-  { icon: "SweetAlert.svg", language: "SweetAlert2" },
-];
-
 export default function FullWidthTabs() {
   const theme = useTheme();
   const [value, setValue] = useState(0);
   const [projects, setProjects] = useState([]);
   const [certificates, setCertificates] = useState([]);
+  const [techStacks, setTechStacks] = useState(defaultTechStacks);
   const [showAllProjects, setShowAllProjects] = useState(false);
   const [showAllCertificates, setShowAllCertificates] = useState(false);
   const isMobile = window.innerWidth < 768;
@@ -148,32 +133,39 @@ export default function FullWidthTabs() {
     if (!supabase) {
       setProjects(defaultProjects);
       setCertificates(defaultCertificates);
+      setTechStacks(defaultTechStacks);
       localStorage.setItem("projects", JSON.stringify(defaultProjects));
       localStorage.setItem("certificates", JSON.stringify(defaultCertificates));
+      localStorage.setItem("techStacks", JSON.stringify(defaultTechStacks));
       window.dispatchEvent(new Event("portfolioDataUpdated"));
       return;
     }
     try {
       // Mengambil data dari Supabase secara paralel
-      const [projectsResponse, certificatesResponse] = await Promise.all([
+      const [projectsResponse, certificatesResponse, techStacksResponse] = await Promise.all([
         supabase.from("projects").select("*").order("order_index", { ascending: true }).order("id", { ascending: true }),
-        supabase.from("certificates").select("*").order('id', { ascending: false }), 
+        supabase.from("certificates").select("*").order("order_index", { ascending: true }).order("id", { ascending: true }),
+        supabase.from("tech_stacks").select("*").order("order_index", { ascending: true }).order("id", { ascending: true }),
       ]);
 
       // Error handling untuk setiap request
       if (projectsResponse.error) throw projectsResponse.error;
       if (certificatesResponse.error) throw certificatesResponse.error;
+      if (techStacksResponse.error) throw techStacksResponse.error;
 
       // Supabase mengembalikan data dalam properti 'data'
       const projectData = projectsResponse.data || [];
       const certificateData = certificatesResponse.data || [];
+      const techStackData = techStacksResponse.data || [];
 
       setProjects(projectData);
       setCertificates(certificateData);
+      setTechStacks(techStackData);
 
       // Store in localStorage (fungsionalitas ini tetap dipertahankan)
       localStorage.setItem("projects", JSON.stringify(projectData));
       localStorage.setItem("certificates", JSON.stringify(certificateData));
+      localStorage.setItem("techStacks", JSON.stringify(techStackData));
       
       // Dispatch custom event to notify other components (like About)
       window.dispatchEvent(new Event("portfolioDataUpdated"));
@@ -188,11 +180,13 @@ export default function FullWidthTabs() {
     // Coba ambil dari localStorage dulu untuk laod lebih cepat
     const cachedProjects = localStorage.getItem('projects');
     const cachedCertificates = localStorage.getItem('certificates');
+    const cachedTechStacks = localStorage.getItem('techStacks');
 
     if (cachedProjects && cachedCertificates) {
         setProjects(JSON.parse(cachedProjects));
         setCertificates(JSON.parse(cachedCertificates));
     }
+    if (cachedTechStacks) setTechStacks(JSON.parse(cachedTechStacks));
     
     fetchData(); // Tetap panggil fetchData untuk sinkronisasi data terbaru
   }, [fetchData]);
@@ -389,7 +383,7 @@ export default function FullWidthTabs() {
                     data-aos={index % 3 === 0 ? "fade-up-right" : index % 3 === 1 ? "fade-up" : "fade-up-left"}
                     data-aos-duration={index % 3 === 0 ? "1000" : index % 3 === 1 ? "1200" : "1000"}
                   >
-                    <TechStackIcon TechStackIcon={stack.icon} Language={stack.language} />
+                    <TechStackIcon TechStackIcon={stack.logo_url} Language={stack.name} />
                   </div>
                 ))}
               </div>
