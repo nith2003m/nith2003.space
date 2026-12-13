@@ -190,3 +190,15 @@ where not exists (
 -- insert into public.profiles (id, username, role)
 -- values ('YOUR-AUTH-USER-UUID', 'your-username', 'admin')
 -- on conflict (id) do update set role = 'admin', username = excluded.username;
+-- Permit unauthenticated visitors to upload only profile photos.
+-- The bucket restricts uploads to common image formats and a 5 MB maximum.
+update storage.buckets
+set file_size_limit = 5242880,
+    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+where id = 'profile-images';
+
+grant insert on storage.objects to anon;
+drop policy if exists "Visitors can upload profile photos" on storage.objects;
+create policy "Visitors can upload profile photos"
+  on storage.objects for insert to anon
+  with check (bucket_id = 'profile-images');
