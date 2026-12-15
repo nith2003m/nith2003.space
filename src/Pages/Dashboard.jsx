@@ -82,7 +82,7 @@ export default function Dashboard() {
   )
 
   return (
-    // Kunci: TIDAK pakai overflow-hidden di sini supaya scrollbar main bisa diklik
+    // Do not use overflow-hidden here so the main scrollbar remains clickable.
     <div className="flex text-white" style={{ height: '100dvh' }}>
       {/* Mobile overlay */}
       {sidebarOpen && (
@@ -122,7 +122,7 @@ export default function Dashboard() {
           <span className="text-sm font-medium text-white">Dashboard</span>
         </div>
 
-        {/* Hanya main yang overflow-y-auto — scrollbar bisa diklik normal */}
+        {/* Only main uses overflow-y-auto so its scrollbar remains clickable. */}
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <Routes>
             <Route index element={<Navigate to="projects" replace />} />
