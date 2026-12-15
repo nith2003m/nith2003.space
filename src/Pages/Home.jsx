@@ -148,8 +148,6 @@ const Home = () => {
                 data-aos="fade-right"
                 data-aos-delay="200">
                 <div className="space-y-4 sm:space-y-6">
-                  <StatusBadge />
-                  <p className="text-xl sm:text-2xl font-semibold bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent" data-aos="fade-up" data-aos-delay="500">Nithish Manickam</p>
                   <MainTitle />
 
                   {/* Typing Effect */}
@@ -166,6 +164,8 @@ const Home = () => {
                     data-aos-delay="1000">
                     Bioinformatics and data-driven research across genomics, NGS, computational drug discovery, and biological data analysis.
                   </p>
+
+                  <StatusBadge />
 
                   {/* Tech Stack */}
                   <div className="flex flex-wrap gap-3 justify-start" data-aos="fade-up" data-aos-delay="1200">
