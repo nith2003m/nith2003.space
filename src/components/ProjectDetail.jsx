@@ -77,7 +77,7 @@ const ProjectStats = ({ project }) => {
             {techStackCount}
           </div>
           <div className="text-[10px] md:text-xs text-gray-400">
-            Total Teknologi
+            Total Technologies
           </div>
         </div>
       </div>
@@ -94,7 +94,7 @@ const ProjectStats = ({ project }) => {
             {featuresCount}
           </div>
           <div className="text-[10px] md:text-xs text-gray-400">
-            Fitur Utama
+            Key Features
           </div>
         </div>
       </div>
@@ -106,9 +106,9 @@ const handleGithubClick = (githubLink) => {
   if (githubLink === "Private") {
     Swal.fire({
       icon: "info",
-      title: "Source Code Private",
-      text: "Maaf, source code untuk proyek ini bersifat privat.",
-      confirmButtonText: "Mengerti",
+      title: "Private Source Code",
+      text: "Sorry, the source code for this project is private.",
+      confirmButtonText: "Got it",
       confirmButtonColor: "#3085d6",
       background: "#030014",
       color: "#ffffff",
@@ -127,7 +127,7 @@ const ProjectDetails = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
     const storedProjects = JSON.parse(localStorage.getItem("projects")) || [];
-    // Cari project berdasarkan slug yang di-generate dari Title
+    // Find the project using the slug generated from its title.
     const selectedProject = storedProjects.find(
       (p) => toSlug(p.Title) === slug,
     );
