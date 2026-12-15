@@ -141,19 +141,19 @@ export default function FullWidthTabs() {
       return;
     }
     try {
-      // Mengambil data dari Supabase secara paralel
+      // Fetch data from Supabase in parallel.
       const [projectsResponse, certificatesResponse, techStacksResponse] = await Promise.all([
         supabase.from("projects").select("*").order("order_index", { ascending: true }).order("id", { ascending: true }),
         supabase.from("certificates").select("*").order("order_index", { ascending: true }).order("id", { ascending: true }),
         supabase.from("tech_stacks").select("*").order("order_index", { ascending: true }).order("id", { ascending: true }),
       ]);
 
-      // Error handling untuk setiap request
+      // Handle errors for each request.
       if (projectsResponse.error) throw projectsResponse.error;
       if (certificatesResponse.error) throw certificatesResponse.error;
       if (techStacksResponse.error) throw techStacksResponse.error;
 
-      // Supabase mengembalikan data dalam properti 'data'
+      // Supabase returns data in the 'data' property.
       const projectData = projectsResponse.data || [];
       const certificateData = certificatesResponse.data || [];
       const techStackData = techStacksResponse.data || [];
@@ -162,7 +162,7 @@ export default function FullWidthTabs() {
       setCertificates(certificateData);
       setTechStacks(techStackData);
 
-      // Store in localStorage (fungsionalitas ini tetap dipertahankan)
+      // Store data in localStorage; preserve this functionality.
       localStorage.setItem("projects", JSON.stringify(projectData));
       localStorage.setItem("certificates", JSON.stringify(certificateData));
       localStorage.setItem("techStacks", JSON.stringify(techStackData));
@@ -177,7 +177,7 @@ export default function FullWidthTabs() {
 
 
   useEffect(() => {
-    // Coba ambil dari localStorage dulu untuk laod lebih cepat
+    // Try loading from localStorage first for faster access.
     const cachedProjects = localStorage.getItem('projects');
     const cachedCertificates = localStorage.getItem('certificates');
     const cachedTechStacks = localStorage.getItem('techStacks');
@@ -188,7 +188,7 @@ export default function FullWidthTabs() {
     }
     if (cachedTechStacks) setTechStacks(JSON.parse(cachedTechStacks));
     
-    fetchData(); // Tetap panggil fetchData untuk sinkronisasi data terbaru
+    fetchData(); // Always call fetchData to sync the latest data.
   }, [fetchData]);
 
   const handleChange = (event, newValue) => {
@@ -206,7 +206,7 @@ export default function FullWidthTabs() {
   const displayedProjects = showAllProjects ? projects : projects.slice(0, initialItems);
   const displayedCertificates = showAllCertificates ? certificates : certificates.slice(0, initialItems);
 
-  // Sisa dari komponen (return statement) tidak ada perubahan
+  // The rest of the component (return statement) is unchanged.
   return (
     <div className="md:px-[10%] px-[5%] w-full sm:mt-0 mt-[3rem] bg-[#030014] overflow-hidden scroll-mt-24" id="Portofolio">
       {/* Header section - unchanged */}
