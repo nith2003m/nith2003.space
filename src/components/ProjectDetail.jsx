@@ -161,20 +161,20 @@ const ProjectDetails = () => {
   return (
     <>
       <Helmet>
-        <title>{project.Title} — Nithish M</title>
+        <title>{project.Title} — Nithish Manickam</title>
         <meta
           name="description"
           content={
             project.Description
               ? project.Description.slice(0, 155)
-              : `Project ${project.Title} by Nithish M — Bioinformatician and Data Analyst.`
+              : `Project ${project.Title} by Nithish Manickam — Bioinformatician and Data Scientist.`
           }
         />
         <meta name="robots" content="index, follow" />
         <link rel="canonical" href={projectUrl} />
         <meta
           property="og:title"
-          content={`${project.Title} — Nithish M`}
+          content={`${project.Title} — Nithish Manickam`}
         />
         <meta
           property="og:description"
@@ -183,20 +183,16 @@ const ProjectDetails = () => {
         <meta property="og:url" content={projectUrl} />
         <meta property="og:type" content="website" />
         {project.Img && <meta property="og:image" content={project.Img} />}
-        <script type="application/ld+json">{`
-          {
+        <script type="application/ld+json">
+          {JSON.stringify({
             "@context": "https://schema.org",
             "@type": "CreativeWork",
-            "name": "${project.Title}",
-            "description": "${project.Description?.replace(/"/g, '\\"')}",
-            "url": "${projectUrl}",
-            "author": {
-              "@type": "Person",
-              "name": "Nithish M",
-              "url": "https://nithish.space"
-            }
-          }
-        `}</script>
+            name: project.Title,
+            description: project.Description,
+            url: projectUrl,
+            author: "Nithish Manickam",
+          })}
+        </script>
       </Helmet>
 
       <div className="min-h-screen bg-[#030014] px-[2%] sm:px-0 relative overflow-hidden">
@@ -394,3 +390,4 @@ const ProjectDetails = () => {
 };
 
 export default ProjectDetails;
+

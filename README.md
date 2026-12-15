@@ -1,6 +1,6 @@
-# Nithish M — Personal Portfolio
+# Nithish Manickam | Bioinformatician & Data Scientist
 
-This is the React portfolio based on the reference project you supplied and received permission to use. It retains the reference’s animated landing screen, profile section, project and certificate tabs, project detail pages, comments, contact form, login page, and admin dashboard. The About section includes a full-width experience and education layout, the Publications section links to the journal article, and the CV button downloads the supplied resume PDF. Profile text, links, project summaries, and the portrait have been personalized for Nithish.
+This is the React portfolio based on the reference project you supplied and received permission to use. It retains the reference’s animated landing screen, profile section, project and certificate tabs, project detail pages, comments, contact form, login page, and admin dashboard. The About section includes a full-width experience and education layout, the Publications section links to the journal article, and the CV button downloads the supplied resume PDF. Profile text, links, project summaries, and the portrait have been personalized for Nithish Manickam.
 
 ## Run locally
 
@@ -29,3 +29,4 @@ The `nithish.space` DNS records are not changed by this project. After the site 
 ## Contact form
 
 The contact form uses FormSubmit to deliver messages to the email in the form endpoint. FormSubmit may send a one-time verification email the first time the form is used.
+

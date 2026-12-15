@@ -12,7 +12,7 @@ import "aos/dist/aos.css";
 const socialLinks = [
   { name: "LinkedIn", displayName: "Let's Connect", subText: "linkedin.com/in/nith2003m", icon: Linkedin, url: "https://www.linkedin.com/in/nith2003m", color: "#0A66C2", gradient: "from-[#0A66C2] to-[#0077B5]", isPrimary: true },
   { name: "ResearchGate", displayName: "ResearchGate", subText: "Research profile", icon: ExternalLink, url: "https://www.researchgate.net/profile/Nithish-Manickam", color: "#00CCBB", gradient: "from-[#00CCBB] to-[#0A66C2]" },
-  { name: "Google Scholar", displayName: "Google Scholar", subText: "Publications", icon: BookOpen, url: "https://scholar.google.com/citations?view_op=search_authors&mauthors=Nithish+Manickam", color: "#4285F4", gradient: "from-[#4285F4] to-[#34A853]" },
+  { name: "Google Scholar", displayName: "Google Scholar", subText: "Publications", icon: BookOpen, url: "https://scholar.google.com/citations?user=wCMAoMwAAAAJ&hl=en", color: "#4285F4", gradient: "from-[#4285F4] to-[#34A853]" },
   { name: "GitHub", displayName: "GitHub", subText: "@nith2003m", icon: Github, url: "https://github.com/nith2003m", color: "#ffffff", gradient: "from-[#333] to-[#24292e]" },
   { name: "Email", displayName: "Email", subText: "nith2003m", icon: Mail, url: "mailto:nith2003m@gmail.com", color: "#A78BFA", gradient: "from-[#6366f1] to-[#a855f7]" },
 ];
@@ -221,3 +221,4 @@ const SocialLinks = () => {
 };
 
 export default SocialLinks;
+

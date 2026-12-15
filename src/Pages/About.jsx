@@ -23,7 +23,7 @@ const ProfileImage = memo(() => (
     <div className="relative h-full w-full overflow-hidden rounded-full border border-white/35 bg-white/5 shadow-2xl transition-all duration-700 group-hover:scale-[1.02] group-hover:shadow-[0_0_50px_rgba(120,119,198,0.5)]">
       <img
         src={`${import.meta.env.BASE_URL}Nithish-Portrait.png`}
-        alt="Nithish M"
+        alt="Portrait of Nithish Manickam"
         className="absolute left-[4%] top-[4%] h-[92%] w-[92%] rounded-full border border-white/10 object-cover object-[center_24%] transition-transform duration-700 group-hover:scale-[1.04] group-hover:rotate-1"
         fetchPriority="high"
       />
@@ -86,10 +86,10 @@ const AboutPage = () => {
           <div className="space-y-6" data-aos="fade-right" data-aos-duration="900">
             <h3 className="text-4xl font-bold sm:text-5xl">
               <span className="block bg-gradient-to-r from-[#6366f1] to-[#a855f7] bg-clip-text text-transparent">Hello, I’m</span>
-              <span className="mt-1 block text-gray-100">Nithish M</span>
+              <span className="mt-1 block text-gray-100">Nithish Manickam</span>
             </h3>
             <p className="max-w-3xl text-base leading-relaxed text-gray-300 sm:text-lg">
-              I am a bioinformatician and data analyst working across genomics, next-generation sequencing, computational drug discovery, and biological data analysis. I build reproducible workflows with Galaxy and Nextflow, analyze genomic datasets, and communicate findings through research and scientific writing. My experience also includes front-end development and UI design.
+              I am a Bioinformatician and Data Scientist working across genomics, next-generation sequencing, computational drug discovery, and biological data analysis. I build reproducible workflows with Galaxy and Nextflow, analyze genomic datasets, and communicate findings through research and scientific writing. My experience also includes front-end development and UI design.
             </p>
             <blockquote className="rounded-2xl border border-[#6366f1]/30 bg-gradient-to-br from-[#6366f1]/10 to-[#a855f7]/5 p-5 text-sm italic text-gray-300 sm:text-base">
               “Good research begins with a clear question and reproducible analysis.”
@@ -151,3 +151,4 @@ const AboutPage = () => {
 };
 
 export default memo(AboutPage);
+

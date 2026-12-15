@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback, memo } from "react"
-import { Helmet } from "react-helmet-async"
 import { DotLottieReact } from '@lottiefiles/dotlottie-react'
 import { Github, Linkedin, Mail, ExternalLink, Sparkles } from "lucide-react"
 import AOS from 'aos'
@@ -32,7 +31,7 @@ const MainTitle = memo(() => (
       <span className="relative inline-block mt-2">
         <span className="absolute -inset-2 bg-gradient-to-r from-[#6366f1] to-[#a855f7] blur-2xl opacity-20"></span>
         <span className="relative bg-gradient-to-r from-[#6366f1] to-[#a855f7] bg-clip-text text-transparent">
-          & Data Analyst
+          & Data Scientist
         </span>
       </span>
     </h1>
@@ -82,7 +81,7 @@ const TECH_STACK = ["Python", "R", "Galaxy", "Nextflow"];
 const SOCIAL_LINKS = [
   { icon: Github, link: "https://github.com/nith2003m", label: "GitHub Profile" },
   { icon: Linkedin, link: "https://www.linkedin.com/in/nith2003m", label: "LinkedIn Profile" },
-  { icon: Mail, link: "mailto:nith2003m@gmail.com", label: "Email Nithish" }
+  { icon: Mail, link: "mailto:nith2003m@gmail.com", label: "Email Nithish Manickam" }
 ];
 
 const Home = () => {
@@ -140,31 +139,6 @@ const Home = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Nithish M — Bioinformatician & Data Analyst</title>
-        <meta name="description" content="Portfolio of Nithish M, bioinformatician and data analyst working across genomics, next-generation sequencing, computational biology, and research." />
-     <meta name="robots" content="index, follow" />
-        <link rel="canonical" href="https://nithish.space" />
-        <meta property="og:title" content="Nithish M — Bioinformatician & Data Analyst" />
-     <meta property="og:description" content="Genomics, computational biology, and data-driven research." />
-        <meta property="og:url" content="https://nithish.space" />
-        <meta property="og:type" content="website" />
-        <script type="application/ld+json">{`
-          {
-            "@context": "https://schema.org",
-            "@type": "Person",
-            "name": "Nithish M",
-            "jobTitle": "Bioinformatician & Data Analyst",
-            "url": "https://nithish.space",
-            "sameAs": [
-              "https://github.com/nith2003m",
-              "https://www.linkedin.com/in/nith2003m",
-              "https://www.researchgate.net/profile/Nithish-Manickam"
-            ]
-          }
-        `}</script>
-      </Helmet>
-
       <div className="min-h-screen bg-[#030014] overflow-hidden px-[5%] sm:px-[5%] lg:px-[10%]" id="Home">
         <div className={`relative z-10 transition-all duration-1000 ${isLoaded ? "opacity-100" : "opacity-0"}`}>
           <div className="container mx-auto min-h-screen">
@@ -175,6 +149,7 @@ const Home = () => {
                 data-aos-delay="200">
                 <div className="space-y-4 sm:space-y-6">
                   <StatusBadge />
+                  <p className="text-xl sm:text-2xl font-semibold bg-gradient-to-r from-white via-blue-100 to-purple-200 bg-clip-text text-transparent" data-aos="fade-up" data-aos-delay="500">Nithish Manickam</p>
                   <MainTitle />
 
                   {/* Typing Effect */}
@@ -263,3 +238,4 @@ const Home = () => {
 };
 
 export default memo(Home);
+
